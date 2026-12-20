@@ -1,21 +1,40 @@
 package org.skypro.skyshop.search;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.Comparator;
 
 public class SearchEngine {
-    private final List<Searchable> searchableItems = new ArrayList<>();
+
+    private final Set<Searchable> searchableItems = new HashSet<>();
 
     public void add(Searchable item) {
         if (item == null) {
-            throw new IllegalArgumentException("Элемент не может быть null");
+            throw new IllegalArgumentException(
+                    "Элемент не может быть null"
+            );
         }
 
         searchableItems.add(item);
     }
 
-    public List<Searchable> search(String searchTerm) {
-        List<Searchable> results = new ArrayList<>();
+    public Set<Searchable> search(String searchTerm) {
+
+        Comparator<Searchable> comparator = (first, second) -> {
+            int lengthComparison = Integer.compare(
+                    second.getName().length(),
+                    first.getName().length()
+            );
+
+            if (lengthComparison != 0) {
+                return lengthComparison;
+            }
+
+            return first.getName().compareTo(second.getName());
+        };
+
+        Set<Searchable> results = new TreeSet<>(comparator);
 
         if (searchTerm == null || searchTerm.isBlank()) {
             return results;
@@ -24,6 +43,7 @@ public class SearchEngine {
         for (Searchable item : searchableItems) {
             if (item.getSearchTerm().toLowerCase()
                     .contains(searchTerm.toLowerCase())) {
+
                 results.add(item);
             }
         }
@@ -42,6 +62,7 @@ public class SearchEngine {
         }
 
         for (Searchable item : searchableItems) {
+
             String text = item.getSearchTerm().toLowerCase();
             String query = searchTerm.toLowerCase();
 
@@ -60,7 +81,9 @@ public class SearchEngine {
         }
 
         if (bestResult == null) {
-            throw new BestResultNotFound("Подходящий результат не найден");
+            throw new BestResultNotFound(
+                    "Подходящий результат не найден"
+            );
         }
 
         return bestResult;

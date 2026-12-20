@@ -3,25 +3,33 @@ package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 
 public class ProductBasket {
-    private final List<Product> products = new ArrayList<>();
+
+    private final Map<String, List<Product>> products =
+            new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
     public void addProduct(Product product) {
         if (product == null) {
             throw new IllegalArgumentException("Товар не может быть null");
         }
 
-        products.add(product);
+        products.computeIfAbsent(
+                product.getName(),
+                key -> new ArrayList<>()
+        ).add(product);
     }
 
     public int getTotalPrice() {
         int total = 0;
 
-        for (Product product : products) {
-            total += product.getPrice();
+        for (List<Product> productList : products.values()) {
+            for (Product product : productList) {
+                total += product.getPrice();
+            }
         }
 
         return total;
@@ -33,38 +41,27 @@ public class ProductBasket {
             return;
         }
 
-        for (Product product : products) {
-            System.out.println(product);
+        for (List<Product> productList : products.values()) {
+            for (Product product : productList) {
+                System.out.println(product);
+            }
         }
 
         System.out.println("Итого: " + getTotalPrice() + " руб.");
     }
 
     public boolean containsProduct(String name) {
-        for (Product product : products) {
-            if (product.getName().equalsIgnoreCase(name)) {
-                return true;
-            }
-        }
-
-        return false;
+        return products.containsKey(name);
     }
 
     public List<Product> removeProduct(String name) {
-        List<Product> removedProducts = new ArrayList<>();
+        List<Product> removedProducts = products.remove(name);
 
-        Iterator<Product> iterator = products.iterator();
-
-        while (iterator.hasNext()) {
-            Product product = iterator.next();
-
-            if (product.getName().equalsIgnoreCase(name)) {
-                removedProducts.add(product);
-                iterator.remove();
-            }
+        if (removedProducts == null) {
+            return new ArrayList<>();
         }
 
-        return removedProducts;
+        return new ArrayList<>(removedProducts);
     }
 
     public void clearBasket() {
