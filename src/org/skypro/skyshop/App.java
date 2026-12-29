@@ -11,19 +11,17 @@ import org.skypro.skyshop.search.SearchEngine;
 import org.skypro.skyshop.search.Searchable;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 public class App {
 
     public static void main(String[] args) {
 
-        // Создание товаров
         Product milk = new SimpleProduct("Молоко", 100);
         Product bread = new SimpleProduct("Хлеб", 50);
         Product phone = new DiscountedProduct("Телефон", 30000, 10);
         Product headphones = new FixPriceProduct("Наушники");
 
-        // Создание корзины
         ProductBasket basket = new ProductBasket();
 
         basket.addProduct(milk);
@@ -31,15 +29,8 @@ public class App {
         basket.addProduct(phone);
         basket.addProduct(headphones);
 
-        // Добавляем ещё один товар с таким же именем
-        basket.addProduct(new SimpleProduct("Молоко", 120));
-
         System.out.println("Корзина:");
         basket.printBasket();
-
-        // Проверка наличия товара
-        System.out.println("\nЕсть ли молоко: "
-                + basket.containsProduct("Молоко"));
 
         // Удаление товара
         System.out.println("\nУдаление молока:");
@@ -47,26 +38,12 @@ public class App {
         List<Product> removedProducts =
                 basket.removeProduct("Молоко");
 
-        if (removedProducts.isEmpty()) {
-            System.out.println("Список пуст");
-        } else {
-            for (Product product : removedProducts) {
-                System.out.println("Удалён: " + product);
-            }
+        for (Product product : removedProducts) {
+            System.out.println("Удалён: " + product);
         }
 
         System.out.println("\nКорзина после удаления:");
         basket.printBasket();
-
-        // Удаление несуществующего товара
-        System.out.println("\nУдаление компьютера:");
-
-        List<Product> notRemoved =
-                basket.removeProduct("Компьютер");
-
-        if (notRemoved.isEmpty()) {
-            System.out.println("Список пуст");
-        }
 
         // Создание статей
         Article article1 = new Article(
@@ -80,7 +57,7 @@ public class App {
         );
 
         Article article3 = new Article(
-                "Телефоны",
+                "Современные телефоны",
                 "Обзор современных телефонов"
         );
 
@@ -96,28 +73,30 @@ public class App {
         searchEngine.add(article2);
         searchEngine.add(article3);
 
-        // Поиск
-        System.out.println("\nРезультаты поиска по запросу «Молоко»:");
+        // Проверка отсутствия дубликатов
+        searchEngine.add(new SimpleProduct("Хлеб", 200));
 
-        Map<String, Searchable> results =
-                searchEngine.search("Молоко");
+        // Поиск
+        System.out.println("\nРезультаты поиска по запросу «Хлеб»:");
+
+        Set<Searchable> results = searchEngine.search("Хлеб");
 
         if (results.isEmpty()) {
             System.out.println("Ничего не найдено");
         } else {
-            for (Searchable result : results.values()) {
+            for (Searchable result : results) {
                 System.out.println(
                         result.getStringRepresentation()
                 );
             }
         }
 
-        // Самый подходящий результат
+        // Поиск наиболее подходящего результата
         System.out.println("\nСамый подходящий результат:");
 
         try {
             Searchable bestResult =
-                    searchEngine.searchMostSuitable("Хлеб");
+                    searchEngine.searchMostSuitable("Телефон");
 
             System.out.println(
                     bestResult.getStringRepresentation()

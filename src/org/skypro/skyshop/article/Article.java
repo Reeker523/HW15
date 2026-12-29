@@ -2,17 +2,24 @@ package org.skypro.skyshop.article;
 
 import org.skypro.skyshop.search.Searchable;
 
+import java.util.Objects;
+
 public class Article implements Searchable {
+
     private final String title;
     private final String text;
 
     public Article(String title, String text) {
         if (title == null || title.isBlank()) {
-            throw new IllegalArgumentException("Название статьи не может быть пустым");
+            throw new IllegalArgumentException(
+                    "Название статьи не может быть пустым"
+            );
         }
 
         if (text == null || text.isBlank()) {
-            throw new IllegalArgumentException("Текст статьи не может быть пустым");
+            throw new IllegalArgumentException(
+                    "Текст статьи не может быть пустым"
+            );
         }
 
         this.title = title;
@@ -37,6 +44,24 @@ public class Article implements Searchable {
     @Override
     public String getStringRepresentation() {
         return title + " (" + getContentType() + ")";
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        if (this == object) {
+            return true;
+        }
+
+        if (!(object instanceof Article article)) {
+            return false;
+        }
+
+        return Objects.equals(title, article.title);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(title);
     }
 
     @Override
