@@ -3,6 +3,7 @@ package org.skypro.skyshop.basket;
 import org.skypro.skyshop.product.Product;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -14,7 +15,9 @@ public class ProductBasket {
 
     public void addProduct(Product product) {
         if (product == null) {
-            throw new IllegalArgumentException("Товар не может быть null");
+            throw new IllegalArgumentException(
+                    "Товар не может быть null"
+            );
         }
 
         products.computeIfAbsent(
@@ -24,30 +27,35 @@ public class ProductBasket {
     }
 
     public int getTotalPrice() {
-        int total = 0;
-
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                total += product.getPrice();
-            }
-        }
-
-        return total;
+        return products.values().stream()
+                .flatMap(Collection::stream)
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
     public void printBasket() {
+
         if (products.isEmpty()) {
             System.out.println("Корзина пуста");
             return;
         }
 
-        for (List<Product> productList : products.values()) {
-            for (Product product : productList) {
-                System.out.println(product);
-            }
-        }
+        products.values().stream()
+                .flatMap(Collection::stream)
+                .forEach(System.out::println);
 
         System.out.println("Итого: " + getTotalPrice() + " руб.");
+
+        System.out.println(
+                "Количество специальных товаров: " + getSpecialCount()
+        );
+    }
+
+    private long getSpecialCount() {
+        return products.values().stream()
+                .flatMap(Collection::stream)
+                .filter(Product::isSpecial)
+                .count();
     }
 
     public boolean containsProduct(String name) {

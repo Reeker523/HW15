@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.Comparator;
+import java.util.stream.Collectors;
 
 public class SearchEngine {
 
@@ -34,21 +35,17 @@ public class SearchEngine {
             return first.getName().compareTo(second.getName());
         };
 
-        Set<Searchable> results = new TreeSet<>(comparator);
-
         if (searchTerm == null || searchTerm.isBlank()) {
-            return results;
+            return new TreeSet<>(comparator);
         }
 
-        for (Searchable item : searchableItems) {
-            if (item.getSearchTerm().toLowerCase()
-                    .contains(searchTerm.toLowerCase())) {
-
-                results.add(item);
-            }
-        }
-
-        return results;
+        return searchableItems.stream()
+                .filter(item -> item.getSearchTerm()
+                        .toLowerCase()
+                        .contains(searchTerm.toLowerCase()))
+                .collect(Collectors.toCollection(
+                        () -> new TreeSet<>(comparator)
+                ));
     }
 
     public Searchable searchMostSuitable(String searchTerm)
